@@ -1,4 +1,5 @@
 import BLOG, { LAYOUT_MAPPINGS } from '@/blog.config'
+import * as ClaudeTheme from '@/themes/claude'
 import getConfig from 'next/config'
 import dynamic from 'next/dynamic'
 import { useRouter } from 'next/router'
@@ -117,6 +118,9 @@ const getCurrentTheme = (router, fallbackTheme) => {
  */
 export const getBaseLayoutByTheme = theme => {
   const normalizedTheme = normalizeThemeName(theme)
+  if (normalizedTheme === 'claude' && ClaudeTheme.LayoutBase) {
+    return ClaudeTheme.LayoutBase
+  }
   if (baseLayoutCache.has(normalizedTheme)) {
     return baseLayoutCache.get(normalizedTheme)
   }
@@ -156,6 +160,9 @@ export const DynamicLayout = props => {
 export const useLayoutByTheme = ({ layoutName, theme }) => {
   const router = useRouter()
   const themeQuery = getCurrentTheme(router, theme)
+  if (themeQuery === 'claude') {
+    return ClaudeTheme[layoutName] || ClaudeTheme.LayoutSlug
+  }
   const cacheKey = `${themeQuery}:${layoutName}`
 
   if (layoutByThemeCache.has(cacheKey)) {

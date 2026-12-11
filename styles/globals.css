@@ -3,7 +3,7 @@
 @tailwind utilities;
 
 html {
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 .wrapper {

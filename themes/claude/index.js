@@ -47,6 +47,22 @@ const BlogListPage = dynamic(() => import('./components/BlogListPage'), {
 const RecommendPosts = dynamic(() => import('./components/RecommendPosts'), {
   ssr: false
 })
+const QuickSearchModal = dynamic(
+  () => import('./components/QuickSearchModal'),
+  { ssr: false }
+)
+const ReadingProgressBar = dynamic(
+  () => import('./components/ReadingProgressBar'),
+  { ssr: false }
+)
+const MobileTocDrawer = dynamic(
+  () => import('./components/MobileTocDrawer'),
+  { ssr: false }
+)
+const ArticleFooterActions = dynamic(
+  () => import('./components/ArticleFooterActions'),
+  { ssr: false }
+)
 
 // 主题全局状态
 const ThemeGlobalSimple = createContext()
@@ -87,23 +103,28 @@ const LayoutBase = props => {
     <ThemeGlobalSimple.Provider value={{ searchModal }}>
       <div
         id='theme-claude'
-        className={`${siteConfig('FONT_STYLE')} ${isHomePage ? 'claude-page-home' : 'claude-page-subpage'} h-screen flex flex-col overflow-hidden`}>
+        className={`${siteConfig('FONT_STYLE')} ${isHomePage ? 'claude-page-home' : 'claude-page-subpage'} min-h-screen flex flex-col`}>
         <Style />
 
         {siteConfig('SIMPLE_TOP_BAR', null, CONFIG) && <TopBar {...props} />}
 
-        <div className='flex flex-1 overflow-hidden'>
+        <div className='flex flex-1 items-start'>
           {/* ====== LEFT SIDEBAR — 导航栏 (桌面端) ====== */}
           {/* 使用 SidebarContent (React.memo) 避免客户端导航时重新加载侧边栏 */}
-          <div className='claude-sidebar hidden md:flex md:flex-col md:flex-shrink-0 md:w-[296px] lg:w-[320px] h-full overflow-y-auto overflow-x-hidden'>
-            <SidebarContent customNav={props.customNav} customMenu={props.customMenu} />
+          <div className='claude-sidebar hidden md:flex md:flex-col md:flex-shrink-0 md:w-[296px] lg:w-[320px] md:sticky md:top-0 md:h-screen overflow-y-auto overflow-x-hidden scroll-hidden'>
+            <SidebarContent
+              customNav={props.customNav}
+              customMenu={props.customMenu}
+              postCount={props.postCount ?? props.posts?.length ?? 0}
+              categoryCount={props.categoryOptions?.length ?? 0}
+            />
           </div>
 
           {/* ====== CENTER — 主内容区 ====== */}
-          <div className='flex-1 flex justify-center'>
+          <div className='flex-1 min-w-0 flex justify-center'>
             <div
               id='container-inner'
-              className='h-full w-full max-w-3xl lg:max-w-4xl xl:max-w-5xl 2xl:max-w-6xl px-5 md:px-8 overflow-y-auto scroll-hidden'>
+              className='w-full max-w-3xl lg:max-w-4xl xl:max-w-5xl 2xl:max-w-6xl px-5 md:px-8'>
 
               {/* 移动端导航 */}
               <div className='md:hidden pt-4'>
@@ -132,16 +153,18 @@ const LayoutBase = props => {
 
           {/* ====== RIGHT SIDEBAR — 目录 (桌面端，仅文章页) ====== */}
           {tocEnable && hasToc && (
-            <div className='hidden lg:flex lg:flex-col lg:flex-shrink-0 lg:w-[240px] h-full overflow-hidden pt-16 pr-8 pl-2'>
+            <div className='hidden lg:flex lg:flex-col lg:flex-shrink-0 lg:w-[240px] lg:sticky lg:top-0 lg:h-screen overflow-hidden pt-16 pr-8 pl-2'>
               <Catalog post={props.post} />
             </div>
           )}
         </div>
 
-        <div className='fixed right-4 bottom-4 z-20'>
+        <div className='fixed right-4 bottom-4 z-20 flex flex-col items-end gap-2'>
+          {tocEnable && hasToc && <MobileTocDrawer post={props.post} />}
           <JumpToTopButton />
         </div>
 
+        <QuickSearchModal />
         <AlgoliaSearchModal cRef={searchModal} {...props} />
       </div>
     </ThemeGlobalSimple.Provider>
@@ -237,6 +260,7 @@ const LayoutSlug = props => {
 
       {!lock && post && (
         <div className='w-full'>
+          {post?.type === 'Post' && <ReadingProgressBar />}
           {/* 返回导航 */}
           <div className='mb-6'>
             <a
@@ -263,6 +287,7 @@ const LayoutSlug = props => {
 
           {post?.type === 'Post' && (
             <>
+              <ArticleFooterActions />
               <ArticleAround prev={prev} next={next} />
               <RecommendPosts recommendPosts={recommendPosts} />
             </>

@@ -15,7 +15,7 @@ import CONFIG from '../config'
  * 4. 点击 "On this page" 标题回到页面顶部
  * 5. 高亮颜色：浅色模式 = 加粗黑色，深色模式 = 陶土色 (terracotta)
  */
-const Catalog = ({ post }) => {
+const Catalog = ({ post, onItemClick }) => {
   const { locale } = useGlobal()
   const tRef = useRef(null)
   const clickLockRef = useRef(false)
@@ -134,10 +134,6 @@ const Catalog = ({ post }) => {
       const sections = document.getElementsByClassName('notion-h')
       if (!sections || sections.length === 0) return
 
-      const container = document.querySelector('#container-inner')
-      if (!container) return
-      const containerTop = container.getBoundingClientRect().top
-
       let currentSectionId = null
 
       for (let i = 0; i < sections.length; ++i) {
@@ -145,9 +141,7 @@ const Catalog = ({ post }) => {
         if (!section || !(section instanceof Element)) continue
 
         const bbox = section.getBoundingClientRect()
-        const relativeTop = bbox.top - containerTop
-
-        if (relativeTop <= 30) {
+        if (bbox.top <= 80) {
           currentSectionId = section.getAttribute('data-id')
         } else {
           break
@@ -174,24 +168,18 @@ const Catalog = ({ post }) => {
       }
     }, throttleMs)
 
-    const content = document.querySelector('#container-inner')
-    if (!content) return
-
-    content.addEventListener('scroll', actionSectionScrollSpy, { passive: true })
+    window.addEventListener('scroll', actionSectionScrollSpy, { passive: true })
     setTimeout(() => actionSectionScrollSpy(), 300)
 
     return () => {
-      content?.removeEventListener('scroll', actionSectionScrollSpy)
+      window.removeEventListener('scroll', actionSectionScrollSpy)
       actionSectionScrollSpy.cancel?.()
     }
   }, [post, filteredToc, tocHierarchy, scrollBehavior])
 
   // 点击 "On this page" 标题回到顶部
   const handleTitleClick = () => {
-    const container = document.querySelector('#container-inner')
-    if (container) {
-      container.scrollTo({ top: 0, behavior: scrollBehavior })
-    }
+    window.scrollTo({ top: 0, behavior: scrollBehavior })
   }
 
   if (!post || !filteredToc || filteredToc.length < 1) {
@@ -234,15 +222,14 @@ const Catalog = ({ post }) => {
                   e.preventDefault()
                   clickLockRef.current = true
 
-                  const target = document.querySelector(`[data-id="${id}"]`)
+                  const target =
+                    document.querySelector(`[data-id="${id}"]`) ||
+                    document.getElementById(id)
                   if (target) {
-                    const container = document.querySelector('#container-inner')
-                    if (container) {
-                      const targetRect = target.getBoundingClientRect()
-                      const containerRect = container.getBoundingClientRect()
-                      const scrollOffset = container.scrollTop + targetRect.top - containerRect.top - 20
-                      container.scrollTo({ top: scrollOffset, behavior: scrollBehavior })
-                    }
+                    target.scrollIntoView({
+                      behavior: scrollBehavior === 'smooth' ? 'smooth' : 'auto',
+                      block: 'start'
+                    })
                   }
 
                   const delay = scrollBehavior === 'smooth' ? 500 : 50
@@ -250,6 +237,9 @@ const Catalog = ({ post }) => {
                     setActiveSection(id)
                     clickLockRef.current = false
                   }, delay)
+                  if (typeof onItemClick === 'function') {
+                    onItemClick()
+                  }
                 }}
                 className={`toc-item block
                   ${isActive ? 'toc-active' : ''}

@@ -16,7 +16,7 @@ export default function ArticleInfo(props) {
 
   return (
     <section className='mt-2 text-gray-600 dark:text-gray-400 leading-8'>
-      <h2 className='blog-item-title mb-5 font-bold text-black dark:text-white text-4xl no-underline'>
+      <h2 className='blog-item-title mb-4 font-semibold tracking-tight text-black dark:text-white text-2xl md:text-3xl no-underline'>
         {siteConfig('POST_TITLE_ICON') && <NotionIcon icon={post?.pageIcon} />}
         {post?.title}
       </h2>
@@ -35,6 +35,12 @@ export default function ArticleInfo(props) {
             {post?.lastEditedDate && new Date(post.lastEditedDate).getTime() !== post?.publishDate && (
               <span className='text-sm text-gray-400 dark:text-gray-500 whitespace-nowrap'>
                 {'更新于 '}{formatDateFmt(post.lastEditedDate, 'yyyy-MM-dd hh:mm')}
+              </span>
+            )}
+            {post?.wordCount > 0 && (
+              <span className='text-sm text-gray-400 dark:text-gray-500 whitespace-nowrap'>
+                约 {Number(post.wordCount).toLocaleString('en-US')} 字
+                {post?.readTime ? ` · 预计阅读 ${post.readTime} 分钟` : ''}
               </span>
             )}
 

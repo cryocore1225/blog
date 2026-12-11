@@ -1,0 +1,109 @@
+name: Auto Deploy to Cloudflare Pages
+
+on:
+  schedule:
+    # 每 30 分钟检测一次 Notion 是否有更新；无更新 5 秒内结束，有更新自动打包部署
+    - cron: '*/30 * * * *'
+  push:
+    branches:
+      - main
+    paths-ignore:
+      - '**.md'
+      - '.gitignore'
+  workflow_dispatch:
+    inputs:
+      force:
+        description: '忽略改动检测，强制重新构建并部署'
+        type: boolean
+        default: true
+
+concurrency:
+  group: auto-deploy-pages
+  cancel-in-progress: false
+
+jobs:
+  check:
+    name: Check Notion Changes
+    runs-on: ubuntu-latest
+    outputs:
+      changed: ${{ steps.detect.outputs.changed }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Detect Notion changes
+        id: detect
+        env:
+          NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
+          NOTION_DATABASE_ID: 6f8dcd22141a830db0cf01191d4f7472
+          NOTION_CONFIG_DB_ID: 41fdcd22141a82a8939d014e044298de
+          R2_PUBLIC_URL: https://img.25565.fun
+        run: |
+          if [ "${{ github.event_name }}" = "push" ] || [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.force }}" != "false" ]; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+            echo "非定时触发或强制构建，直接进入部署"
+          else
+            node scripts/check-notion-changed.mjs --check
+          fi
+
+  deploy:
+    name: Build & Deploy 25565.fun
+    needs: check
+    if: needs.check.outputs.changed == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'yarn'
+
+      - name: Install dependencies
+        run: yarn install --frozen-lockfile
+
+      - name: Export static site
+        env:
+          NOTION_PAGE_ID: 6f8dcd22141a830db0cf01191d4f7472
+          NOTION_DATABASE_ID: 6f8dcd22141a830db0cf01191d4f7472
+          NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
+          API_BASE_URL: https://tight-dawn-5454.652586532.workers.dev/api/v3
+          R2_UPLOAD_URL: https://tight-dawn-5454.652586532.workers.dev/r2-upload
+          R2_UPLOAD_TOKEN: ${{ secrets.R2_UPLOAD_TOKEN }}
+          R2_PUBLIC_URL: https://img.25565.fun
+          NEXT_PUBLIC_CLAUDE_PROFILE_AVATAR: /images/avatar.png
+          NEXT_PUBLIC_THEME: claude
+          NEXT_PUBLIC_LANG: zh-CN
+          NEXT_PUBLIC_APPEARANCE: auto
+          NEXT_PUBLIC_AUTHOR: cryocore1225
+          NEXT_PUBLIC_BIO: 写写代码，记记笔记
+          NEXT_PUBLIC_LINK: https://25565.fun
+          NEXT_PUBLIC_POST_LIST_STYLE: page
+          NEXT_PUBLIC_ANALYTICS_BUSUANZI_ENABLE: 'false'
+          REVALIDATION_TOKEN: blogreval2026
+          NEXT_PUBLIC_REVALIDATE_SECOND: '86400'
+        run: npm run export
+
+      - name: Deploy to Cloudflare Pages
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy out --project-name=notion-blog --branch=main
+
+      - name: Mark Notion synced
+        env:
+          NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
+          NOTION_DATABASE_ID: 6f8dcd22141a830db0cf01191d4f7472
+          NOTION_CONFIG_DB_ID: 41fdcd22141a82a8939d014e044298de
+          R2_UPLOAD_URL: https://tight-dawn-5454.652586532.workers.dev/r2-upload
+          R2_UPLOAD_TOKEN: ${{ secrets.R2_UPLOAD_TOKEN }}
+          R2_PUBLIC_URL: https://img.25565.fun
+        run: node scripts/check-notion-changed.mjs --mark

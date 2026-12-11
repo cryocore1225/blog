@@ -1,8 +1,11 @@
 import KaTeX from 'katex'
-import { memo, useEffect, useState } from 'react'
+import { memo, useMemo } from 'react'
+
+const renderCache = new Map()
+const MAX_CACHE_SIZE = 2000
 
 /**
- * 数学公式
+ * 数学公式（同步渲染：支持 SSG 预渲染进静态 HTML，客户端切页首帧即出）
  * @param {*} param0
  * @returns
  */
@@ -17,40 +20,55 @@ const TeX = ({
   ...props
 }) => {
   const Component = asComponent || (block ? 'div' : 'span')
-  const content = (children ?? math)
-  const [state, setState] = useState({ innerHtml: '' })
+  const content = children ?? math
 
-  useEffect(() => {
+  const rendered = useMemo(() => {
+    if (content == null || content === '') {
+      return { innerHtml: '' }
+    }
+    const text = String(content)
+    const cacheKey =
+      !renderError && !errorColor && settings
+        ? `${text}\0${settings.displayMode ?? true}\0${settings.throwOnError ?? false}`
+        : null
+
+    if (cacheKey && renderCache.has(cacheKey)) {
+      return { innerHtml: renderCache.get(cacheKey) }
+    }
+
     try {
-      const innerHtml = KaTeX.renderToString(content, {
+      const innerHtml = KaTeX.renderToString(text, {
         displayMode: true,
         errorColor,
         throwOnError: !!renderError,
         ...settings
       })
-
-      setState({ innerHtml })
+      if (cacheKey) {
+        if (renderCache.size >= MAX_CACHE_SIZE) {
+          renderCache.clear()
+        }
+        renderCache.set(cacheKey, innerHtml)
+      }
+      return { innerHtml }
     } catch (error) {
       if (error instanceof KaTeX.ParseError || error instanceof TypeError) {
         if (renderError) {
-          setState({ errorElement: renderError(error) })
-        } else {
-          setState({ innerHtml: error.message })
+          return { errorElement: renderError(error) }
         }
-      } else {
-        throw error
+        return { innerHtml: error.message }
       }
+      throw error
     }
-  }, [block, content, errorColor, renderError, settings])
+  }, [content, errorColor, renderError, settings])
 
-  if ('errorElement' in state) {
-    return state.errorElement
+  if ('errorElement' in rendered) {
+    return rendered.errorElement
   }
 
   return (
     <Component
       {...props}
-      dangerouslySetInnerHTML={{ __html: state.innerHtml }}
+      dangerouslySetInnerHTML={{ __html: rendered.innerHtml }}
     />
   )
 }

@@ -155,12 +155,92 @@ const sanitizeReadmeHtml = html => {
 }
 
 export default function ProfileHome(props) {
-  const { posts = [], readmePage, contributionEvents: persistedContributionEvents = [] } = props
+  const {
+    posts = [],
+    categoryOptions = [],
+    readmePage,
+    contributionEvents: persistedContributionEvents = []
+  } = props
   const heatmapGridRef = useRef(null)
   const tooltipTimerRef = useRef(null)
   const [contribCellSize, setContribCellSize] = useState(11)
   const [heatmapTooltip, setHeatmapTooltip] = useState(null)
+  const [activeTab, setActiveTab] = useState('overview') // 'overview' | 'articles' | 'activity'
+  const [articleQuery, setArticleQuery] = useState('')
+  const [selectedCategory, setSelectedCategory] = useState('ALL')
+  const [fullTextMap, setFullTextMap] = useState(null)
+  const fullTextLoadingRef = useRef(false)
   const authorName = siteConfig('AUTHOR') || siteConfig('CLAUDE_BLOG_NAME', '', CONFIG) || 'Author'
+
+  useEffect(() => {
+    if (fullTextMap !== null || fullTextLoadingRef.current) return
+    if (activeTab !== 'articles' && !articleQuery.trim()) return
+    fullTextLoadingRef.current = true
+    fetch('/search-index.json')
+      .then(r => (r.ok ? r.json() : null))
+      .then(data => {
+        if (Array.isArray(data)) {
+          const map = {}
+          for (const item of data) {
+            if (item?.id) map[item.id] = item.content || ''
+          }
+          setFullTextMap(map)
+        } else {
+          setFullTextMap({})
+        }
+      })
+      .catch(() => setFullTextMap({}))
+  }, [activeTab, articleQuery, fullTextMap])
+
+  const allArticlePosts = useMemo(() => {
+    return posts.filter(p => p && !isReadmeLikePage(p) && p.type === 'Post')
+  }, [posts])
+
+  const pinnedPosts = useMemo(() => {
+    return allArticlePosts.slice(0, 6)
+  }, [allArticlePosts])
+
+  const categoryList = useMemo(() => {
+    if (Array.isArray(categoryOptions) && categoryOptions.length > 0) {
+      return categoryOptions.map(c => c.name).filter(Boolean)
+    }
+    const set = new Set()
+    allArticlePosts.forEach(p => {
+      if (p?.category) set.add(p.category)
+    })
+    return Array.from(set)
+  }, [categoryOptions, allArticlePosts])
+
+  const filteredArticles = useMemo(() => {
+    const q = articleQuery.trim().toLowerCase()
+    return allArticlePosts.filter(p => {
+      if (selectedCategory !== 'ALL' && p.category !== selectedCategory) return false
+      if (!q) return true
+      const title = (p.title || '').toLowerCase()
+      const summary = (p.summary || '').toLowerCase()
+      const cat = (p.category || '').toLowerCase()
+      const tags = Array.isArray(p.tags) ? p.tags.join(' ').toLowerCase() : ''
+      const body = fullTextMap?.[p.id]?.toLowerCase() || ''
+      return title.includes(q) || summary.includes(q) || cat.includes(q) || tags.includes(q) || body.includes(q)
+    })
+  }, [allArticlePosts, articleQuery, selectedCategory, fullTextMap])
+
+  const getBodySnippet = (postId, qRaw) => {
+    const q = (qRaw || '').trim()
+    if (!q || !fullTextMap?.[postId]) return null
+    const text = fullTextMap[postId]
+    const idx = text.toLowerCase().indexOf(q.toLowerCase())
+    if (idx === -1) return null
+    const start = Math.max(0, idx - 36)
+    const end = Math.min(text.length, idx + q.length + 54)
+    return {
+      before: (start > 0 ? '...' : '') + text.slice(start, idx),
+      match: text.slice(idx, idx + q.length),
+      after: text.slice(idx + q.length, end) + (end < text.length ? '...' : '')
+    }
+  }
+
+  const totalPostsCount = allArticlePosts.length
 
   const readmeSource = useMemo(() => {
     if (readmePage) return readmePage
@@ -609,27 +689,209 @@ export default function ProfileHome(props) {
   return (
     <div className='claude-profile-home'>
       <div className='claude-profile-home-main'>
-        {(readmeHtml || readmeExcerpt) ? (
-          <div className='claude-readme-card'>
-            <div className='claude-readme-card-meta'>
-              README
-              <span className='claude-readme-card-meta-ext'>.md</span>
-            </div>
-            {readmeHtml ? (
-              <div
-                className='markdown-body'
-                dangerouslySetInnerHTML={{ __html: readmeHtml }}
-              />
-            ) : (
-              <p className='claude-readme-card-excerpt'>{readmeExcerpt}</p>
-            )}
-          </div>
-        ) : null}
+        {/* GitHub 风格顶部 Tab 导航：一屏直达，无需狂滚 */}
+        <nav className='claude-gh-tabs' aria-label='主页视图切换'>
+          <button
+            type='button'
+            className={`claude-gh-tab ${activeTab === 'overview' ? 'is-active' : ''}`}
+            onClick={() => setActiveTab('overview')}>
+            <svg viewBox='0 0 16 16' width='16' height='16' fill='currentColor' aria-hidden='true'>
+              <path d='M0 1.75A.75.75 0 0 1 .75 1h4.253c1.227 0 2.317.59 3 1.501A3.743 3.743 0 0 1 11.006 1h4.245a.75.75 0 0 1 .75.75v10.5a.75.75 0 0 1-.75.75h-4.507a2.25 2.25 0 0 0-1.591.659l-.622.621a.75.75 0 0 1-1.06 0l-.622-.621A2.25 2.25 0 0 0 5.258 13H.75a.75.75 0 0 1-.75-.75Zm7.251 10.324.004-5.073-.002-2.253A2.25 2.25 0 0 0 5.003 2.5H1.5v9h3.757a3.75 3.75 0 0 1 1.994.574ZM8.755 4.75l-.004 7.322a3.752 3.752 0 0 1 1.992-.572H14.5v-9h-3.495a2.25 2.25 0 0 0-2.25 2.25Z' />
+            </svg>
+            <span>Overview</span>
+          </button>
 
-        <div className='claude-profile-home-timeline'>
-          <div className='claude-profile-home-timeline-main'>
+          <button
+            type='button'
+            className={`claude-gh-tab ${activeTab === 'articles' ? 'is-active' : ''}`}
+            onClick={() => setActiveTab('articles')}>
+            <svg viewBox='0 0 16 16' width='16' height='16' fill='currentColor' aria-hidden='true'>
+              <path d='M2 2.5A2.5 2.5 0 0 1 4.5 0h8.75a.75.75 0 0 1 .75.75v12.5a.75.75 0 0 1-.75.75h-2.5a.75.75 0 0 1 0-1.5h1.75v-2h-8a1 1 0 0 0-.714 1.7.75.75 0 1 1-1.072 1.05A2.495 2.495 0 0 1 2 11.5Zm10.5-1h-8a1 1 0 0 0-1 1v6.708A2.486 2.486 0 0 1 4.5 9h8ZM5 12.25a.25.25 0 0 1 .25-.25h3.5a.25.25 0 0 1 .25.25v3.25a.25.25 0 0 1-.4.2l-1.45-1.087a.249.249 0 0 0-.3 0L5.4 15.7a.25.25 0 0 1-.4-.2Z' />
+            </svg>
+            <span>Articles</span>
+            <span className='claude-gh-tab-count'>{totalPostsCount}</span>
+          </button>
+
+          <button
+            type='button'
+            className={`claude-gh-tab ${activeTab === 'activity' ? 'is-active' : ''}`}
+            onClick={() => setActiveTab('activity')}>
+            <svg viewBox='0 0 16 16' width='16' height='16' fill='currentColor' aria-hidden='true'>
+              <path d='M1.5 8a6.5 6.5 0 1 1 13 0 6.5 6.5 0 0 1-13 0ZM8 0a8 8 0 1 0 0 16A8 8 0 0 0 8 0Zm.5 4.75a.75.75 0 0 0-1.5 0v3.5a.75.75 0 0 0 .471.696l2.5 1a.75.75 0 0 0 .557-1.392L8.5 7.742V4.75Z' />
+            </svg>
+            <span>Activity</span>
+          </button>
+        </nav>
+
+        {activeTab === 'articles' && (
+          <section className='claude-repo-list-wrap'>
+            <div className='claude-repo-toolbar'>
+              <input
+                type='search'
+                value={articleQuery}
+                onChange={e => setArticleQuery(e.target.value)}
+                placeholder='搜索文章标题、摘要或正文...'
+                className='claude-repo-search'
+              />
+              <div className='claude-repo-filters'>
+                <button
+                  type='button'
+                  className={`claude-repo-filter-btn ${selectedCategory === 'ALL' ? 'is-active' : ''}`}
+                  onClick={() => setSelectedCategory('ALL')}>
+                  全部
+                </button>
+                {categoryList.map(cat => (
+                  <button
+                    key={cat}
+                    type='button'
+                    className={`claude-repo-filter-btn ${selectedCategory === cat ? 'is-active' : ''}`}
+                    onClick={() => setSelectedCategory(cat)}>
+                    {cat}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {filteredArticles.length === 0 ? (
+              <div className='claude-activity-empty-wrap'>
+                <div className='claude-activity-empty'>没有匹配的文章</div>
+              </div>
+            ) : (
+              <ul className='claude-repo-list'>
+                {filteredArticles.map((post, idx) => {
+                  const postDate = getCreatedDate(post)
+                  const dateText = postDate
+                    ? `${postDate.getFullYear()}-${String(postDate.getMonth() + 1).padStart(2, '0')}-${String(postDate.getDate()).padStart(2, '0')}`
+                    : ''
+                  const isLocked = Boolean(post.password)
+                  return (
+                    <li key={post.id || post.slug || idx} className='claude-repo-item'>
+                      <div className='claude-repo-item-head'>
+                        <SmartLink href={post.href || '#'} className='claude-repo-item-title'>
+                          {post.title}
+                        </SmartLink>
+                        {isLocked && <span className='claude-pinned-badge'>Private</span>}
+                      </div>
+                      {post.summary && (
+                        <p className='claude-repo-item-desc'>{post.summary}</p>
+                      )}
+                      {(() => {
+                        const snip = getBodySnippet(post.id, articleQuery)
+                        if (!snip) return null
+                        return (
+                          <p className='claude-repo-item-desc text-xs opacity-85 mt-1'>
+                            {snip.before}
+                            <mark className='bg-amber-200/70 dark:bg-amber-500/30 text-inherit px-0.5 rounded'>
+                              {snip.match}
+                            </mark>
+                            {snip.after}
+                          </p>
+                        )
+                      })()}
+                      <div className='claude-repo-item-meta'>
+                        {post.category && (
+                          <span className='claude-pinned-cat'>
+                            <span className='claude-pinned-cat-dot' />
+                            {post.category}
+                          </span>
+                        )}
+                        {dateText && <span className='claude-pinned-date'>Updated {dateText}</span>}
+                      </div>
+                    </li>
+                  )
+                })}
+              </ul>
+            )}
+          </section>
+        )}
+
+        {activeTab === 'overview' && (
+          <>
+            {(readmeHtml || readmeExcerpt) ? (
+              <div className='claude-readme-card'>
+                <div className='claude-readme-card-meta'>
+                  README
+                  <span className='claude-readme-card-meta-ext'>.md</span>
+                </div>
+                {readmeHtml ? (
+                  <div
+                    className='markdown-body'
+                    dangerouslySetInnerHTML={{ __html: readmeHtml }}
+                  />
+                ) : (
+                  <p className='claude-readme-card-excerpt'>{readmeExcerpt}</p>
+                )}
+              </div>
+            ) : null}
+
+            {pinnedPosts.length > 0 && (
+              <section className='claude-pinned-section'>
+                <div className='claude-pinned-header'>
+                  <h2 className='claude-pinned-title'>Pinned</h2>
+                  <button
+                    type='button'
+                    onClick={() => setActiveTab('articles')}
+                    className='claude-pinned-more'>
+                    查看全部 {totalPostsCount} 篇 →
+                  </button>
+                </div>
+                <div className='claude-pinned-grid'>
+                  {pinnedPosts.map((post, idx) => {
+                    const postDate = getCreatedDate(post)
+                    const dateText = postDate
+                      ? `${postDate.getFullYear()}-${String(postDate.getMonth() + 1).padStart(2, '0')}-${String(postDate.getDate()).padStart(2, '0')}`
+                      : ''
+                    const isLocked = Boolean(post.password)
+                    return (
+                      <div key={post.id || post.slug || idx} className='claude-pinned-card'>
+                        <div className='claude-pinned-card-top'>
+                          <svg
+                            aria-hidden='true'
+                            height='16'
+                            viewBox='0 0 16 16'
+                            version='1.1'
+                            width='16'
+                            className='claude-pinned-icon'>
+                            <path d='M2 2.5A2.5 2.5 0 0 1 4.5 0h8.75a.75.75 0 0 1 .75.75v12.5a.75.75 0 0 1-.75.75h-2.5a.75.75 0 0 1 0-1.5h1.75v-2h-8a1 1 0 0 0-.714 1.7.75.75 0 1 1-1.072 1.05A2.495 2.495 0 0 1 2 11.5Zm10.5-1h-8a1 1 0 0 0-1 1v6.708A2.486 2.486 0 0 1 4.5 9h8ZM5 12.25a.25.25 0 0 1 .25-.25h3.5a.25.25 0 0 1 .25.25v3.25a.25.25 0 0 1-.4.2l-1.45-1.087a.249.249 0 0 0-.3 0L5.4 15.7a.25.25 0 0 1-.4-.2Z' />
+                          </svg>
+                          <SmartLink href={post.href || '#'} className='claude-pinned-link'>
+                            {post.title}
+                          </SmartLink>
+                          {isLocked && (
+                            <span className='claude-pinned-badge' title='加密文章'>
+                              Private
+                            </span>
+                          )}
+                        </div>
+                        {post.summary && (
+                          <p className='claude-pinned-desc'>{post.summary}</p>
+                        )}
+                        <div className='claude-pinned-meta'>
+                          {post.category && (
+                            <span className='claude-pinned-cat'>
+                              <span className='claude-pinned-cat-dot' />
+                              {post.category}
+                            </span>
+                          )}
+                          {dateText && <span className='claude-pinned-date'>{dateText}</span>}
+                        </div>
+                      </div>
+                    )
+                  })}
+                </div>
+              </section>
+            )}
+
             <div className='claude-contrib-section'>
-              <h2 className='claude-contrib-title'>{contributionTitle}</h2>
+              <div className='claude-pinned-header'>
+                <h2 className='claude-contrib-title'>{contributionTitle}</h2>
+                <button
+                  type='button'
+                  onClick={() => setActiveTab('activity')}
+                  className='claude-pinned-more'>
+                  查看完整动态 →
+                </button>
+              </div>
               <section
                 className='claude-contrib-card'
                 style={{
@@ -673,7 +935,10 @@ export default function ProfileHome(props) {
                               onMouseEnter={event => showHeatmapTooltip(event, cell)}
                               onMouseMove={event => moveHeatmapTooltip(event, cell)}
                               onMouseLeave={hideHeatmapTooltip}
-                              onClick={() => handleSelectActivityDay(cell)}
+                              onClick={() => {
+                                handleSelectActivityDay(cell)
+                                setActiveTab('activity')
+                              }}
                               aria-hidden={isPlaceholder}
                             />
                           )
@@ -707,6 +972,12 @@ export default function ProfileHome(props) {
                 </div>
               </section>
             </div>
+          </>
+        )}
+
+        {activeTab === 'activity' && (
+          <div className='claude-profile-home-timeline'>
+            <div className='claude-profile-home-timeline-main'>
 
             <div className='claude-activity-section'>
               <div className='claude-activity-header'>
@@ -951,7 +1222,8 @@ export default function ProfileHome(props) {
               </ul>
             </div>
           </aside>
-        </div>
+          </div>
+        )}
       </div>
     </div>
   )

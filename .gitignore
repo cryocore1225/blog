@@ -63,3 +63,7 @@ package-lock.json
 tsconfig.tsbuildinfo
 webpack-internal:/
 
+
+# local claude workspace & generated search index
+/.claude/
+/public/search-index.json

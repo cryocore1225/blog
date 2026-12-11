@@ -77,13 +77,13 @@ const Style = () => {
         --claude-year-filter-text: var(--claude-gh-fg-muted);
         --claude-year-filter-text-active: #fff;
         --claude-activity-empty-color: var(--claude-gh-fg-muted);
-        --claude-gh-font-family: 'Noto Sans SC', -apple-system, system-ui, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji';
+        --claude-gh-font-family: "PingFang SC", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Hiragino Sans GB", "HarmonyOS Sans SC", "MiSans", "Noto Sans SC", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
         --claude-timeline-line: rgba(209, 217, 224, 0.7);
         --claude-badge-bg: rgb(246, 248, 250);
         --claude-badge-border: rgb(255, 255, 255);
         --claude-subpage-bg-light: rgb(253 253 247);
-        --claude-heading-font: 'Noto Serif SC', 'Source Han Serif SC', 'PingFang SC', Georgia, 'Times New Roman', serif;
-        --claude-body-font: 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', 'Hiragino Sans GB', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+        --claude-heading-font: "PingFang SC", -apple-system, BlinkMacSystemFont, "SF Pro Display", "Hiragino Sans GB", "HarmonyOS Sans SC", "MiSans", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+        --claude-body-font: "PingFang SC", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Hiragino Sans GB", "HarmonyOS Sans SC", "MiSans", "Noto Sans SC", "Microsoft YaHei", sans-serif;
         --font-jetbrains-mono: "JetBrains Mono", "JetBrains Mono Fallback", SF Mono, SFMono-Regular, Menlo, Monaco, Cascadia Mono, Segoe UI Mono, Roboto Mono, Oxygen Mono, Ubuntu Monospace, Source Code Pro, Fira Mono, Droid Sans Mono, Consolas, Courier New, monospace;
         --claude-mono-font: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
         --claude-terminal-bg: #ffffff;
@@ -309,6 +309,50 @@ const Style = () => {
         border-radius: 9999px;
         border: 2px solid var(--claude-profile-border-strong);
       }
+      .claude-profile-status-badge {
+        position: absolute;
+        right: 10%;
+        bottom: 6%;
+        width: 34px;
+        height: 34px;
+        border-radius: 9999px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 15px;
+        background: var(--claude-bg);
+        border: 1px solid var(--claude-profile-border);
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+        user-select: none;
+        cursor: default;
+      }
+      .dark .claude-profile-status-badge {
+        background: #21262d;
+      }
+      .claude-profile-stats {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 0.4rem;
+        font-family: var(--claude-gh-font-family);
+        font-size: 13px;
+        color: var(--claude-gh-fg-muted);
+      }
+      .claude-profile-stats-icon {
+        color: var(--claude-gh-fg-muted);
+      }
+      .claude-profile-stats-link {
+        color: var(--claude-gh-fg-muted);
+        text-decoration: none;
+      }
+      .claude-profile-stats-link strong {
+        color: var(--claude-gh-fg-default);
+        font-weight: 600;
+      }
+      .claude-profile-stats-link:hover,
+      .claude-profile-stats-link:hover strong {
+        color: var(--claude-gh-link);
+      }
       .claude-profile-heading {
         margin-top: 0.5rem;
       }
@@ -339,7 +383,7 @@ const Style = () => {
         font-size: 15px;
         font-variation-settings: normal;
         font-weight: 400;
-        height: 24px;
+        min-height: 24px;
         line-height: 24px;
         tab-size: 4;
         text-size-adjust: 100%;
@@ -396,7 +440,7 @@ const Style = () => {
       .claude-terminal {
         width: 100%;
         border: 1px solid var(--claude-terminal-border);
-        border-radius: 10px;
+        border-radius: 6px;
         overflow: hidden;
         background: var(--claude-terminal-bg);
       }
@@ -925,7 +969,7 @@ const Style = () => {
         font-family: var(--claude-gh-font-family);
         font-size: var(--h4-size, 16px);
         font-weight: 400;
-        height: 24px;
+        min-height: 24px;
         line-height: 24px;
         margin-block-start: 0;
         margin-block-end: 8px;
@@ -2555,11 +2599,601 @@ const Style = () => {
         animation: none;
       }
 
+      /* Main container subtle scrollbar */
+      .claude-main-scroll {
+        scrollbar-width: thin;
+        scrollbar-color: rgba(140, 140, 140, 0.35) transparent;
+      }
+      .claude-main-scroll::-webkit-scrollbar {
+        width: 8px;
+      }
+      .claude-main-scroll::-webkit-scrollbar-track {
+        background: transparent;
+      }
+      .claude-main-scroll::-webkit-scrollbar-thumb {
+        background-color: rgba(140, 140, 140, 0.35);
+        border-radius: 9999px;
+      }
+      .claude-main-scroll::-webkit-scrollbar-thumb:hover {
+        background-color: rgba(140, 140, 140, 0.55);
+      }
+
       /* Hide scrollbar utility */
       .scroll-hidden::-webkit-scrollbar { display: none; }
       .scroll-hidden {
         -ms-overflow-style: none;
         scrollbar-width: none;
+      }
+      #theme-claude .notion-h {
+        scroll-margin-top: 24px;
+      }
+      #theme-claude .notion-asset-wrapper img {
+        border-radius: 6px;
+      }
+      #theme-claude .notion-equation .katex {
+        font-size: 1.08em;
+      }
+
+      /* ========================================
+       * GITHUB TABS & REPOSITORY-STYLE ARTICLE LIST
+       * ======================================== */
+      .claude-gh-tabs {
+        display: flex;
+        align-items: center;
+        gap: 0.25rem;
+        border-bottom: 1px solid var(--claude-profile-border);
+        margin-bottom: 1.25rem;
+        overflow-x: auto;
+      }
+      .claude-gh-tab {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.45rem;
+        padding: 0.55rem 0.85rem;
+        font-family: var(--claude-gh-font-family);
+        font-size: 0.875rem;
+        font-weight: 400;
+        color: var(--claude-gh-fg-default);
+        background: transparent;
+        border: none;
+        border-bottom: 2px solid transparent;
+        cursor: pointer;
+        white-space: nowrap;
+        transition: color 0.15s ease, border-color 0.15s ease;
+      }
+      .claude-gh-tab svg {
+        color: var(--claude-gh-fg-muted);
+      }
+      .claude-gh-tab:hover {
+        border-bottom-color: var(--claude-profile-border-strong);
+      }
+      .claude-gh-tab.is-active {
+        font-weight: 600;
+        border-bottom-color: var(--claude-accent);
+      }
+      .claude-gh-tab-count {
+        padding: 0 6px;
+        font-size: 0.75rem;
+        font-weight: 500;
+        line-height: 18px;
+        border-radius: 2em;
+        background: rgba(175, 184, 193, 0.2);
+        color: var(--claude-gh-fg-default);
+      }
+
+      .claude-repo-toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.65rem;
+        padding-bottom: 1rem;
+        border-bottom: 1px solid var(--claude-profile-border);
+      }
+      .claude-repo-search {
+        flex: 1 1 220px;
+        padding: 0.38rem 0.75rem;
+        font-family: var(--claude-gh-font-family);
+        font-size: 0.875rem;
+        color: var(--claude-gh-fg-default);
+        background: transparent;
+        border: 1px solid var(--claude-profile-border);
+        border-radius: 6px;
+        outline: none;
+      }
+      .claude-repo-search:focus {
+        border-color: var(--claude-gh-link);
+      }
+      .claude-repo-filters {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.4rem;
+      }
+      .claude-repo-filter-btn {
+        padding: 0.32rem 0.7rem;
+        font-family: var(--claude-gh-font-family);
+        font-size: 0.78rem;
+        color: var(--claude-gh-fg-muted);
+        background: transparent;
+        border: 1px solid var(--claude-profile-border);
+        border-radius: 6px;
+        cursor: pointer;
+      }
+      .claude-repo-filter-btn:hover {
+        color: var(--claude-gh-fg-default);
+        border-color: var(--claude-gh-fg-muted);
+      }
+      .claude-repo-filter-btn.is-active {
+        color: var(--claude-gh-fg-default);
+        font-weight: 600;
+        background: rgba(175, 184, 193, 0.16);
+        border-color: var(--claude-gh-fg-muted);
+      }
+      .claude-repo-list {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+      }
+      .claude-repo-item {
+        padding: 1.1rem 0;
+        border-bottom: 1px solid var(--claude-profile-border);
+      }
+      .claude-repo-item-head {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+      }
+      .claude-repo-item-title {
+        font-family: var(--claude-gh-font-family);
+        font-size: 1.125rem;
+        font-weight: 600;
+        color: var(--claude-gh-link);
+        text-decoration: none;
+      }
+      .claude-repo-item-title:hover {
+        text-decoration: underline;
+      }
+      .claude-repo-item-desc {
+        margin: 0.35rem 0 0;
+        font-family: var(--claude-gh-font-family);
+        font-size: 0.875rem;
+        color: var(--claude-gh-fg-muted);
+        line-height: 1.5;
+      }
+      .claude-repo-item-meta {
+        margin-top: 0.65rem;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        font-family: var(--claude-gh-font-family);
+        font-size: 0.75rem;
+        color: var(--claude-gh-fg-muted);
+      }
+
+      /* ========================================
+       * GITHUB PINNED ARTICLES SECTION
+       * ======================================== */
+      .claude-pinned-section {
+        margin-bottom: 1.5rem;
+      }
+      .claude-pinned-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 0.5rem;
+      }
+      .claude-pinned-title {
+        font-family: var(--claude-gh-font-family);
+        font-size: 1rem;
+        font-weight: 400;
+        color: var(--claude-gh-fg-default);
+        margin: 0;
+      }
+      .claude-pinned-more {
+        font-family: var(--claude-gh-font-family);
+        font-size: 0.75rem;
+        color: var(--claude-gh-fg-muted);
+        text-decoration: none;
+      }
+      .claude-pinned-more:hover {
+        color: var(--claude-gh-link);
+        text-decoration: underline;
+      }
+      .claude-pinned-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 1rem;
+      }
+      @media (max-width: 640px) {
+        .claude-pinned-grid {
+          grid-template-columns: minmax(0, 1fr);
+        }
+      }
+      .claude-pinned-card {
+        display: flex;
+        flex-direction: column;
+        padding: 1rem;
+        border: 1px solid var(--claude-profile-border);
+        border-radius: 6px;
+        background: transparent;
+      }
+      .claude-pinned-card-top {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        min-width: 0;
+      }
+      .claude-pinned-icon {
+        flex-shrink: 0;
+        fill: var(--claude-gh-fg-muted);
+      }
+      .claude-pinned-link {
+        font-family: var(--claude-gh-font-family);
+        font-size: 0.875rem;
+        font-weight: 600;
+        color: var(--claude-gh-link);
+        text-decoration: none;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .claude-pinned-link:hover {
+        text-decoration: underline;
+      }
+      .claude-pinned-badge {
+        margin-left: auto;
+        flex-shrink: 0;
+        padding: 0 7px;
+        font-size: 0.75rem;
+        font-weight: 500;
+        line-height: 18px;
+        color: var(--claude-gh-fg-muted);
+        border: 1px solid var(--claude-profile-border);
+        border-radius: 2em;
+      }
+      .claude-pinned-desc {
+        font-family: var(--claude-gh-font-family);
+        font-size: 0.75rem;
+        line-height: 1.5;
+        color: var(--claude-gh-fg-muted);
+        margin: 0.5rem 0 0;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+      }
+      .claude-pinned-meta {
+        margin-top: auto;
+        padding-top: 0.75rem;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        font-family: var(--claude-gh-font-family);
+        font-size: 0.75rem;
+        color: var(--claude-gh-fg-muted);
+      }
+      .claude-pinned-cat {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.3rem;
+      }
+      .claude-pinned-cat-dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background-color: var(--claude-accent);
+        display: inline-block;
+      }
+      .claude-pinned-date {
+        font-variant-numeric: tabular-nums;
+      }
+
+      /* 图片灯箱放大 & 代码块复制反馈 */
+      #notion-article .notion-asset-wrapper-image img {
+        cursor: zoom-in;
+        border-radius: 6px;
+        transition: transform 0.18s ease, box-shadow 0.18s ease;
+      }
+      #notion-article .notion-asset-wrapper-image img:hover {
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+      }
+      .medium-zoom-overlay {
+        z-index: 9998 !important;
+        backdrop-filter: blur(4px);
+      }
+      .medium-zoom-image--opened {
+        z-index: 9999 !important;
+        border-radius: 6px;
+      }
+      #theme-claude .code-toolbar > .toolbar .copy-to-clipboard-button {
+        border-radius: 6px !important;
+        padding: 2px 8px !important;
+        font-size: 12px !important;
+        transition: all 0.15s ease !important;
+      }
+      #theme-claude .code-toolbar > .toolbar .copy-to-clipboard-button[data-copy-state='copy-success'] {
+        background-color: #16a34a !important;
+        color: #ffffff !important;
+      }
+
+      /* 顶部阅读进度条 */
+      .claude-reading-progress {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 2.5px;
+        z-index: 60;
+        background: transparent;
+        pointer-events: none;
+      }
+      .claude-reading-progress-fill {
+        height: 100%;
+        background: var(--claude-accent, #da7756);
+        transition: width 0.08s linear;
+      }
+
+      /* 侧边栏 & 移动端搜索入口按钮 */
+      .claude-sidebar-search-btn {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0.45rem 0.65rem;
+        margin-bottom: 0.65rem;
+        border-radius: 8px;
+        border: 1px solid var(--claude-gh-border, rgba(128, 128, 128, 0.25));
+        background: var(--claude-gh-canvas-subtle, rgba(128, 128, 128, 0.06));
+        color: var(--claude-gh-fg-muted, #6b7280);
+        font-size: 0.8125rem;
+        cursor: pointer;
+        transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+      }
+      .claude-sidebar-search-btn:hover {
+        border-color: var(--claude-accent, #da7756);
+        color: var(--claude-text-strong, inherit);
+      }
+      .claude-sidebar-search-kbd {
+        font-family: var(--claude-mono-font, monospace);
+        font-size: 0.6875rem;
+        padding: 0.1rem 0.35rem;
+        border-radius: 4px;
+        border: 1px solid var(--claude-gh-border, rgba(128, 128, 128, 0.28));
+        background: transparent;
+        opacity: 0.85;
+      }
+      .claude-mobile-search-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        padding: 0.35rem 0.65rem;
+        border-radius: 999px;
+        border: 1px solid var(--claude-gh-border, rgba(128, 128, 128, 0.25));
+        background: var(--claude-gh-canvas-subtle, rgba(128, 128, 128, 0.06));
+        color: var(--claude-gh-fg-muted, #6b7280);
+        font-size: 0.8125rem;
+      }
+
+      /* 全局 Ctrl+K 搜索弹窗 */
+      .claude-quick-search-backdrop {
+        position: fixed;
+        inset: 0;
+        z-index: 100;
+        background: rgba(15, 15, 18, 0.55);
+        backdrop-filter: blur(4px);
+        display: flex;
+        align-items: flex-start;
+        justify-content: center;
+        padding: 10vh 1rem 1rem;
+      }
+      .claude-quick-search-panel {
+        width: 100%;
+        max-width: 600px;
+        border-radius: 12px;
+        overflow: hidden;
+        background: var(--claude-bg, #ffffff);
+        color: var(--claude-text-primary, #1f2937);
+        border: 1px solid var(--claude-gh-border, rgba(128, 128, 128, 0.25));
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.28);
+      }
+      .claude-quick-search-head {
+        display: flex;
+        align-items: center;
+        gap: 0.65rem;
+        padding: 0.85rem 1rem;
+        border-bottom: 1px solid var(--claude-gh-border, rgba(128, 128, 128, 0.2));
+      }
+      .claude-quick-search-icon {
+        color: var(--claude-gh-fg-muted, #6b7280);
+        flex-shrink: 0;
+      }
+      .claude-quick-search-input {
+        flex: 1;
+        min-width: 0;
+        background: transparent;
+        border: none;
+        outline: none;
+        font-size: 0.95rem;
+        color: inherit;
+      }
+      .claude-quick-search-kbd {
+        font-family: var(--claude-mono-font, monospace);
+        font-size: 0.7rem;
+        padding: 0.15rem 0.4rem;
+        border-radius: 4px;
+        border: 1px solid var(--claude-gh-border, rgba(128, 128, 128, 0.3));
+        color: var(--claude-gh-fg-muted, #6b7280);
+      }
+      .claude-quick-search-body {
+        max-height: 55vh;
+        overflow-y: auto;
+        padding: 0.4rem;
+      }
+      .claude-quick-search-empty {
+        padding: 2rem 1rem;
+        text-align: center;
+        font-size: 0.875rem;
+        color: var(--claude-gh-fg-muted, #6b7280);
+      }
+      .claude-quick-search-list {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+      }
+      .claude-quick-search-item {
+        width: 100%;
+        text-align: left;
+        padding: 0.65rem 0.8rem;
+        border-radius: 8px;
+        background: transparent;
+        border: none;
+        color: inherit;
+        cursor: pointer;
+        transition: background-color 0.12s ease;
+      }
+      .claude-quick-search-item.is-active,
+      .claude-quick-search-item:hover {
+        background: var(--claude-gh-canvas-subtle, rgba(218, 119, 86, 0.1));
+      }
+      .claude-quick-search-item-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.5rem;
+      }
+      .claude-quick-search-item-title {
+        font-weight: 600;
+        font-size: 0.9rem;
+      }
+      .claude-quick-search-item-cat {
+        font-size: 0.72rem;
+        padding: 0.1rem 0.45rem;
+        border-radius: 999px;
+        border: 1px solid var(--claude-gh-border, rgba(128, 128, 128, 0.25));
+        color: var(--claude-gh-fg-muted, #6b7280);
+        flex-shrink: 0;
+      }
+      .claude-quick-search-item-snip {
+        margin: 0.3rem 0 0;
+        font-size: 0.78rem;
+        line-height: 1.45;
+        color: var(--claude-gh-fg-muted, #6b7280);
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+      }
+      .claude-quick-search-item-snip mark {
+        background: rgba(245, 158, 11, 0.28);
+        color: inherit;
+        padding: 0 2px;
+        border-radius: 3px;
+      }
+      .claude-quick-search-foot {
+        display: flex;
+        gap: 1rem;
+        padding: 0.55rem 1rem;
+        border-top: 1px solid var(--claude-gh-border, rgba(128, 128, 128, 0.2));
+        font-size: 0.72rem;
+        color: var(--claude-gh-fg-muted, #6b7280);
+      }
+
+      /* 移动端悬浮目录按钮与抽屉 */
+      .claude-mobile-toc-fab {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        padding: 0.5rem 0.85rem;
+        border-radius: 999px;
+        border: 1px solid var(--claude-gh-border, rgba(128, 128, 128, 0.3));
+        background: var(--claude-bg, #ffffff);
+        color: var(--claude-text-primary, #1f2937);
+        font-size: 0.8rem;
+        font-weight: 500;
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.14);
+        cursor: pointer;
+      }
+      .claude-mobile-toc-backdrop {
+        position: fixed;
+        inset: 0;
+        z-index: 90;
+        background: rgba(15, 15, 18, 0.5);
+        backdrop-filter: blur(3px);
+        display: flex;
+        align-items: flex-end;
+        justify-content: center;
+      }
+      .claude-mobile-toc-sheet {
+        width: 100%;
+        max-width: 560px;
+        max-height: 70vh;
+        display: flex;
+        flex-direction: column;
+        border-radius: 16px 16px 0 0;
+        background: var(--claude-bg, #ffffff);
+        color: var(--claude-text-primary, #1f2937);
+        border-top: 1px solid var(--claude-gh-border, rgba(128, 128, 128, 0.25));
+        box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.2);
+      }
+      .claude-mobile-toc-sheet-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0.85rem 1.15rem;
+        border-bottom: 1px solid var(--claude-gh-border, rgba(128, 128, 128, 0.2));
+        font-weight: 600;
+        font-size: 0.92rem;
+      }
+      .claude-mobile-toc-close {
+        background: transparent;
+        border: none;
+        font-size: 1.35rem;
+        line-height: 1;
+        color: var(--claude-gh-fg-muted, #6b7280);
+        cursor: pointer;
+        padding: 0 0.25rem;
+      }
+      .claude-mobile-toc-sheet-body {
+        padding: 0.75rem 1.15rem 1.25rem;
+        overflow-y: auto;
+      }
+      .claude-mobile-toc-sheet-body .catalog-title {
+        display: none;
+      }
+
+      /* 文章底部操作栏（复制链接 / 返回顶部） */
+      .claude-article-actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 0.65rem;
+        margin: 2rem 0 1.25rem;
+        padding-top: 1.25rem;
+        border-top: 1px solid var(--claude-gh-border, rgba(128, 128, 128, 0.2));
+      }
+      .claude-article-action-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        padding: 0.42rem 0.85rem;
+        border-radius: 8px;
+        border: 1px solid var(--claude-gh-border, rgba(128, 128, 128, 0.28));
+        background: var(--claude-gh-canvas-subtle, rgba(128, 128, 128, 0.05));
+        color: var(--claude-gh-fg-muted, #6b7280);
+        font-size: 0.8125rem;
+        cursor: pointer;
+        transition: all 0.15s ease;
+      }
+      .claude-article-action-btn:hover {
+        border-color: var(--claude-accent, #da7756);
+        color: var(--claude-text-strong, inherit);
+      }
+      .claude-article-action-btn.is-copied {
+        border-color: #16a34a;
+        color: #16a34a;
       }
     `}</style>
   )

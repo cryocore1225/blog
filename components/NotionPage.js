@@ -1,6 +1,7 @@
 import { siteConfig } from '@/lib/config'
 import { compressImage, mapImgUrl } from '@/lib/db/notion/mapImage'
 import NotionLink from '@/components/NotionLink'
+import { Equation } from '@/components/Equation'
 import { isBrowser, loadExternalResource } from '@/lib/utils'
 import mediumZoom from '@fisch0920/medium-zoom'
 import 'katex/dist/katex.min.css'
@@ -28,19 +29,101 @@ const NotionPage = ({ post, className }) => {
     autoScrollToHash()
   }, [])
 
+  // 修复文章内 Markdown 导入生成的 about:blank#... 或文本锚点跳转
+  useEffect(() => {
+    if (!isBrowser) return
+    const articleRoot = document.getElementById('notion-article')
+    if (!articleRoot) return
+
+    const normalizeAnchorText = str =>
+      String(str || '')
+        .toLowerCase()
+        .replace(/[^\p{L}\p{N}]+/gu, '')
+
+    // 去掉 about:blank# 链接的 target="_blank"，避免点击闪开空白页
+    articleRoot.querySelectorAll('a[href^="about:blank#"]').forEach(a => {
+      a.removeAttribute('target')
+    })
+
+    const handleInArticleAnchorClick = e => {
+      const anchor = e.target?.closest?.('a')
+      if (!anchor) return
+      const rawHref = anchor.getAttribute('href') || ''
+      if (!rawHref.startsWith('about:blank#') && !rawHref.startsWith('#')) return
+
+      const rawHash = rawHref.slice(rawHref.indexOf('#') + 1)
+      if (!rawHash) return
+
+      e.preventDefault()
+      e.stopPropagation()
+
+      let decodedHash = rawHash
+      try {
+        decodedHash = decodeURIComponent(rawHash)
+      } catch (_) {}
+
+      let target =
+        document.getElementById(decodedHash) ||
+        document.querySelector(`[data-id="${decodedHash}"]`)
+
+      if (!target) {
+        const hashNorm = normalizeAnchorText(decodedHash)
+        const textNorm = normalizeAnchorText(anchor.textContent)
+        const headings = Array.from(articleRoot.querySelectorAll('.notion-h'))
+        const getHeadingNorm = el =>
+          normalizeAnchorText(el.querySelector('.notion-h-title')?.textContent || el.textContent)
+
+        target =
+          headings.find(el => {
+            const hNorm = getHeadingNorm(el)
+            return (hashNorm && hNorm === hashNorm) || (textNorm && hNorm === textNorm)
+          }) ||
+          headings.find(el => {
+            const hNorm = getHeadingNorm(el)
+            return (
+              (textNorm && hNorm.includes(textNorm)) ||
+              (hashNorm && hNorm.includes(hashNorm))
+            )
+          })
+      }
+
+      if (target) {
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' })
+      }
+    }
+
+    articleRoot.addEventListener('click', handleInArticleAnchorClick, true)
+    return () => {
+      articleRoot.removeEventListener('click', handleInArticleAnchorClick, true)
+    }
+  }, [post?.id])
+
   // 页面文章发生变化时会执行的勾子
   useEffect(() => {
+    if (!isBrowser) return
+    if (!zoomRef.current) {
+      zoomRef.current = mediumZoom({
+        background: 'rgba(0, 0, 0, 0.78)',
+        margin: getMediumZoomMargin()
+      })
+    }
+
     // 相册视图点击禁止跳转，只能放大查看图片
     if (POST_DISABLE_GALLERY_CLICK) {
-      if (!zoomRef.current && isBrowser) {
-        zoomRef.current = mediumZoom({
-          background: 'rgba(0, 0, 0, 0.2)',
-          margin: getMediumZoomMargin()
-        })
-      }
       // 针对页面中的gallery视图，点击后是放大图片还是跳转到gallery的内部页面
       processGalleryImg(zoomRef?.current)
     }
+
+    // 文章正文图片灯箱放大
+    const attachArticleImageZoom = () => {
+      const imgs = document.querySelectorAll(
+        '#notion-article .notion-asset-wrapper-image img:not(.medium-zoom-image)'
+      )
+      if (imgs.length > 0 && zoomRef.current) {
+        zoomRef.current.attach(imgs)
+      }
+    }
+    const zoomTimer = setTimeout(attachArticleImageZoom, 350)
 
     // 页内数据库点击禁止跳转，只能查看
     if (POST_DISABLE_DATABASE_CLICK) {
@@ -54,7 +137,9 @@ const NotionPage = ({ post, className }) => {
       document.getElementById('notion-article') || document.body
     const hasAnyImage = Boolean(articleRoot.querySelector('img'))
     if (!hasAnyImage) {
-      return
+      return () => {
+        clearTimeout(zoomTimer)
+      }
     }
 
     const observer = new MutationObserver((mutationsList, observer) => {
@@ -87,6 +172,7 @@ const NotionPage = ({ post, className }) => {
     })
 
     return () => {
+      clearTimeout(zoomTimer)
       observer.disconnect()
     }
   }, [post])
@@ -238,16 +324,7 @@ const Code = dynamic(
   { ssr: false }
 )
 
-// 公式
-const Equation = dynamic(
-  () =>
-    import('@/components/Equation').then(async m => {
-      // 化学方程式
-      await import('@/lib/plugins/mhchem')
-      return m.Equation
-    }),
-  { ssr: true }
-)
+// 公式已改为顶部静态导入（避免切页二次加载 chunk 导致公式延迟闪现）
 
 // 原版文档
 // const Pdf = dynamic(
