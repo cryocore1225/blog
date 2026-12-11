@@ -2,6 +2,7 @@ import SmartLink from '@/components/SmartLink'
 import { siteConfig } from '@/lib/config'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import CONFIG from '../config'
+import SearchShortcutButton from './SearchShortcutButton'
 
 const DAY_LABELS = ['', 'Mon', '', 'Wed', '', 'Fri', '']
 const MS_PER_WEEK = 7 * 24 * 60 * 60 * 1000
@@ -721,6 +722,9 @@ export default function ProfileHome(props) {
             </svg>
             <span>Activity</span>
           </button>
+
+          <div className='claude-gh-tabs-spacer' />
+          <SearchShortcutButton variant='tab' />
         </nav>
 
         {activeTab === 'articles' && (

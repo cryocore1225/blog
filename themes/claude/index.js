@@ -13,6 +13,7 @@ import CONFIG from './config'
 import { Style } from './style'
 import Catalog from './components/Catalog'
 import ProfileHome from './components/ProfileHome'
+import SearchShortcutButton from './components/SearchShortcutButton'
 
 const AlgoliaSearchModal = dynamic(
   () => import('@/components/AlgoliaSearchModal'),
@@ -261,8 +262,8 @@ const LayoutSlug = props => {
       {!lock && post && (
         <div className='w-full'>
           {post?.type === 'Post' && <ReadingProgressBar />}
-          {/* 返回导航 */}
-          <div className='mb-6'>
+          {/* 返回导航 + 快捷搜索标识 */}
+          <div className='mb-6 flex items-center justify-between gap-3'>
             <a
               href='/'
               className='inline-flex items-center gap-1 text-sm text-gray-400 hover:text-[var(--primary-color)] dark:text-gray-500 dark:hover:text-gray-300 transition-colors'
@@ -272,6 +273,7 @@ const LayoutSlug = props => {
               </svg>
               返回首页
             </a>
+            <SearchShortcutButton variant='pill' />
           </div>
 
           {/* 文章信息 */}

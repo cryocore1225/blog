@@ -2932,34 +2932,64 @@ const Style = () => {
         transition: width 0.08s linear;
       }
 
-      /* 侧边栏 & 移动端搜索入口按钮 */
-      .claude-sidebar-search-btn {
-        width: 100%;
-        display: flex;
+      /* 侧边栏、主页 Tab 栏 & 文章顶栏 快捷搜索按钮与键帽标识 */
+      .claude-gh-tabs-spacer {
+        flex: 1;
+      }
+      .claude-search-trigger {
+        display: inline-flex;
         align-items: center;
         justify-content: space-between;
-        padding: 0.45rem 0.65rem;
-        margin-bottom: 0.65rem;
+        gap: 0.65rem;
         border-radius: 8px;
-        border: 1px solid var(--claude-gh-border, rgba(128, 128, 128, 0.25));
+        border: 1px solid var(--claude-gh-border, rgba(128, 128, 128, 0.28));
         background: var(--claude-gh-canvas-subtle, rgba(128, 128, 128, 0.06));
         color: var(--claude-gh-fg-muted, #6b7280);
         font-size: 0.8125rem;
         cursor: pointer;
         transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+        white-space: nowrap;
       }
-      .claude-sidebar-search-btn:hover {
+      .claude-search-trigger:hover {
         border-color: var(--claude-accent, #da7756);
         color: var(--claude-text-strong, inherit);
       }
-      .claude-sidebar-search-kbd {
+      .claude-search-trigger-left {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+      }
+      .claude-search-trigger--sidebar {
+        width: 100%;
+        padding: 0.45rem 0.65rem;
+        margin-bottom: 0.65rem;
+      }
+      .claude-search-trigger--tab {
+        padding: 0.34rem 0.65rem;
+        margin-bottom: 0.45rem;
+        align-self: center;
+      }
+      .claude-search-trigger--pill {
+        padding: 0.32rem 0.65rem;
+      }
+      .claude-keycap {
         font-family: var(--claude-mono-font, monospace);
         font-size: 0.6875rem;
-        padding: 0.1rem 0.35rem;
-        border-radius: 4px;
-        border: 1px solid var(--claude-gh-border, rgba(128, 128, 128, 0.28));
-        background: transparent;
-        opacity: 0.85;
+        line-height: 1;
+        padding: 0.22rem 0.4rem;
+        border-radius: 5px;
+        border: 1px solid var(--claude-gh-border, rgba(128, 128, 128, 0.34));
+        border-bottom-width: 2px;
+        background: var(--claude-bg, rgba(255, 255, 255, 0.6));
+        color: var(--claude-text-primary, inherit);
+        font-weight: 500;
+        opacity: 0.9;
+      }
+      @media (max-width: 640px) {
+        .claude-search-trigger--tab,
+        .claude-search-trigger--pill .claude-keycap {
+          display: none;
+        }
       }
       .claude-mobile-search-btn {
         display: inline-flex;

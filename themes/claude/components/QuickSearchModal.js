@@ -68,6 +68,16 @@ export default function QuickSearchModal() {
           }
           return next
         })
+      } else if (
+        e.key === '/' &&
+        !e.ctrlKey &&
+        !e.metaKey &&
+        !e.altKey &&
+        !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName) &&
+        !document.activeElement?.isContentEditable
+      ) {
+        e.preventDefault()
+        openModal()
       } else if (e.key === 'Escape') {
         setOpen(false)
       }
@@ -210,6 +220,7 @@ export default function QuickSearchModal() {
         </div>
 
         <div className='claude-quick-search-foot'>
+          <span>Ctrl K / / 呼出</span>
           <span>↑↓ 选择</span>
           <span>↵ 打开</span>
           <span>ESC 关闭</span>
