@@ -108,7 +108,7 @@
 - `themes/claude/components/QuickSearchModal.js` — 全局 `Ctrl+K` 快捷搜索弹窗（键盘上下选择、回车直达、正文片段高亮）
 - `themes/claude/components/ReadingProgressBar.js` — 文章页顶部阅读进度条
 - `themes/claude/components/MobileTocDrawer.js` — 移动端悬浮目录抽屉
-- `themes/claude/components/ArticleFooterActions.js` — 文章底部一键复制链接与返回顶部
+- `themes/claude/components/ArticleFooterActions.js` — 文章顶部与底部一键复制全文（自动清理代码块工具栏/数学公式冗余节点，保留段落换行并反馈复制字数）、复制本文链接与返回顶部
 - `themes/claude/components/Catalog.js` — 基于 `window` 滚动与 `scrollIntoView` 的目录跳转，支持 `onItemClick` 关闭移动抽屉
 - `themes/claude/components/JumpToTopButton.js` — 兼容 `window` 与容器滚动的悬浮回顶按钮
 - `themes/claude/components/ArticleInfo.js` — 标题响应式字号 + Date 序列化修复 + 字数与预计阅读时长展示

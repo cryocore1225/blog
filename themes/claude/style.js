@@ -3225,6 +3225,9 @@ const Style = () => {
         border-color: #16a34a;
         color: #16a34a;
       }
+      .claude-article-action-btn--compact {
+        padding: 0.32rem 0.65rem;
+      }
     `}</style>
   )
 }

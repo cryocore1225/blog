@@ -23,8 +23,9 @@ if errorlevel 1 (
   exit /b 1
 )
 echo.
-echo [3/3] 更新云端同步指纹...
+echo [3/3] 更新云端同步指纹与本地小说备份...
 node scripts/check-notion-changed.mjs --mark
+if exist "E:\Projects\novel\sync_novel.mjs" node "E:\Projects\novel\sync_novel.mjs" --pull
 echo.
 echo ============================================
 echo   部署完成！访问 https://25565.fun
