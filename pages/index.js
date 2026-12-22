@@ -68,9 +68,10 @@ export async function getStaticProps(req) {
     page => page.type === 'Post' && page.status === 'Published'
   )
 
-  // 处理分页
-  if (siteConfig('POST_LIST_STYLE') === 'scroll') {
-    // 滚动列表默认给前端返回所有数据
+  const activeTheme = siteConfig('THEME', BLOG.THEME, props?.NOTION_CONFIG)
+  // 处理分页：claude 主题首页自带客户端分类筛选、全文检索与热力图，需传递全部已发布文章
+  if (activeTheme === 'claude' || siteConfig('POST_LIST_STYLE') === 'scroll') {
+    // 返回全部已发布文章
   } else if (siteConfig('POST_LIST_STYLE') === 'page') {
     props.posts = props.posts?.slice(
       0,

@@ -28,6 +28,14 @@
 - **图床（R2）**：Cloudflare R2 Bucket `blog-images`，绑定自定义域名 `https://img.25565.fun`（原百度 BOS `20031225.xyz` 已弃用）
 - **全站全文搜索**：构建期生成 `public/search-index.json`（打包至 `out/search-index.json`），客户端懒加载实现零后端全文检索与片段高亮
 
+## 优化记录（2026-12-19）
+
+| 改动 | 文件 | 效果 |
+|------|------|------|
+| 快捷键键帽标识 + `/` 呼出 | `themes/claude/components/SearchShortcutButton.js` + `QuickSearchModal.js` + `ProfileHome.js` + `NavBar.js` + `themes/claude/index.js` | 在主页 Tab 栏右侧、文章顶栏右侧与左侧栏统一展示自动适配系统的 `Ctrl K` / `⌘ K` 键帽按钮，支持非输入态按 `/` 呼出搜索 |
+| 文章一键「复制全文」 | `themes/claude/components/ArticleFooterActions.js` + `themes/claude/index.js` + `style.js` | 文章顶栏与底部均新增「复制全文」按钮，自动带标题、保留段落换行、剔除代码工具栏/公式冗余节点并反馈复制字数 |
+| 小说本地双向同步联动 | `发布博客.bat` + `E:\Projects\novel\sync_novel.mjs` | 本地发布博客时自动同步最新小说章节至 `E:\Projects\novel\镜花区\`（现已上线 `jinghua-ch1`～`ch4` 四章） |
+
 ## 优化记录（2026-12-11）
 
 | 改动 | 文件 | 效果 |
@@ -105,7 +113,8 @@
 - `themes/claude/style.js` — 苹果圆方字体栈、GitHub Tab/Pinned/左栏样式、公式字号 `1.08em`、图片圆角
 - `themes/claude/components/ProfileHome.js` — GitHub Tab（Overview / Articles / Activity）与 Pinned 卡片
 - `themes/claude/components/NavBar.js` — 头像状态徽章 `☕`、笔记与分类统计行、侧边栏与移动端全文搜索按钮
-- `themes/claude/components/QuickSearchModal.js` — 全局 `Ctrl+K` 快捷搜索弹窗（键盘上下选择、回车直达、正文片段高亮）
+- `themes/claude/components/QuickSearchModal.js` — 全局 `Ctrl+K` / `/` 快捷搜索弹窗（键盘上下选择、回车直达、正文片段高亮）
+- `themes/claude/components/SearchShortcutButton.js` — 主页 Tab 栏、文章顶栏与左侧栏通用 `Ctrl K` / `⌘ K` 键帽搜索按钮
 - `themes/claude/components/ReadingProgressBar.js` — 文章页顶部阅读进度条
 - `themes/claude/components/MobileTocDrawer.js` — 移动端悬浮目录抽屉
 - `themes/claude/components/ArticleFooterActions.js` — 文章顶部与底部一键复制全文（自动清理代码块工具栏/数学公式冗余节点，保留段落换行并反馈复制字数）、复制本文链接与返回顶部
