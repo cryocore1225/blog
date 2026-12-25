@@ -64,7 +64,10 @@ export default function NavBar(props) {
   const navItems = [
     { label: '首页', href: '/?tab=overview', icon: 'fas fa-home', active: (currentPath === '/' || currentPath.startsWith('/?tab=overview')) },
     { label: '全部文章', href: '/?tab=articles', icon: 'fas fa-book-open', active: isArticlesView },
-    ...(authUser ? [{ label: '写文章', href: '/write', icon: 'fas fa-pen-nib', active: currentPath.startsWith('/write') }] : []),
+    ...(authUser ? [
+      { label: '写文章', href: '/write', icon: 'fas fa-pen-nib', active: currentPath.startsWith('/write') },
+      { label: '账号管理', href: '/account', icon: 'fas fa-user-cog', active: currentPath.startsWith('/account') }
+    ] : []),
     { label: '关于', href: '/about', icon: 'fas fa-user', active: currentPath.startsWith('/about') }
   ]
 
@@ -123,12 +126,20 @@ export default function NavBar(props) {
                     退出
                   </button>
                 </div>
-                <SmartLink
-                  href='/write'
-                  className='flex items-center justify-center gap-1.5 w-full rounded-lg bg-gray-900 dark:bg-zinc-100 text-white dark:text-zinc-900 py-1.5 text-xs font-medium hover:opacity-90 transition-opacity'>
-                  <i className='fas fa-pen-nib text-[11px]' />
-                  <span>写文章</span>
-                </SmartLink>
+                <div className='grid grid-cols-2 gap-1.5'>
+                  <SmartLink
+                    href='/write'
+                    className='flex items-center justify-center gap-1 rounded-lg bg-gray-900 dark:bg-zinc-100 text-white dark:text-zinc-900 py-1.5 text-xs font-medium hover:opacity-90 transition-opacity'>
+                    <i className='fas fa-pen-nib text-[11px]' />
+                    <span>写文章</span>
+                  </SmartLink>
+                  <SmartLink
+                    href='/account'
+                    className='flex items-center justify-center gap-1 rounded-lg border border-gray-200 dark:border-zinc-700 text-gray-700 dark:text-zinc-200 py-1.5 text-xs font-medium hover:bg-gray-100 dark:hover:bg-zinc-800 transition-colors'>
+                    <i className='fas fa-user-cog text-[11px]' />
+                    <span>账号管理</span>
+                  </SmartLink>
+                </div>
               </div>
             ) : (
               <button
