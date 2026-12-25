@@ -101,6 +101,18 @@ const LayoutBase = props => {
   const tocEnable = siteConfig('CLAUDE_TOC_ENABLE', true, CONFIG)
   const isHomePage = router?.pathname === '/'
 
+  useEffect(() => {
+    const handleRouteChange = () => {
+      if (isBrowser) {
+        sessionStorage.setItem('claude_has_internal_history', '1')
+      }
+    }
+    router?.events?.on('routeChangeComplete', handleRouteChange)
+    return () => {
+      router?.events?.off('routeChangeComplete', handleRouteChange)
+    }
+  }, [router])
+
   return (
     <ThemeGlobalSimple.Provider value={{ searchModal }}>
       <div
@@ -255,6 +267,27 @@ const LayoutArchive = props => {
  */
 const LayoutSlug = props => {
   const { post, lock, validPassword, prev, next, recommendPosts } = props
+  const router = useRouter()
+
+  const handleGoBack = () => {
+    if (isBrowser) {
+      const hasInternalHistory = sessionStorage.getItem('claude_has_internal_history') === '1'
+      const hasSameOriginReferrer =
+        document.referrer &&
+        (() => {
+          try {
+            return new URL(document.referrer).origin === window.location.origin
+          } catch {
+            return false
+          }
+        })()
+      if (hasInternalHistory || (window.history.length > 1 && hasSameOriginReferrer)) {
+        router.back()
+        return
+      }
+    }
+    router.push('/?tab=articles')
+  }
 
   return (
     <>
@@ -265,15 +298,16 @@ const LayoutSlug = props => {
           {post?.type === 'Post' && <ReadingProgressBar />}
           {/* 返回导航 + 复制全文 + 快捷搜索标识 */}
           <div className='mb-6 flex flex-wrap items-center justify-between gap-3'>
-            <a
-              href='/'
-              className='inline-flex items-center gap-1 text-sm text-gray-400 hover:text-[var(--primary-color)] dark:text-gray-500 dark:hover:text-gray-300 transition-colors'
+            <button
+              type='button'
+              onClick={handleGoBack}
+              className='inline-flex items-center gap-1 text-sm text-gray-400 hover:text-[var(--primary-color)] dark:text-gray-500 dark:hover:text-gray-300 transition-colors cursor-pointer'
             >
               <svg className='w-4 h-4' viewBox='0 0 20 20' fill='currentColor'>
                 <path fillRule='evenodd' d='M9.707 14.707a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 1.414L7.414 9H15a1 1 0 110 2H7.414l2.293 2.293a1 1 0 010 1.414z' clipRule='evenodd' />
               </svg>
-              返回首页
-            </a>
+              返回上一页
+            </button>
             <div className='flex items-center gap-2'>
               {post?.type === 'Post' && <CopyFullTextButton postTitle={post?.title} compact />}
               <SearchShortcutButton variant='pill' />

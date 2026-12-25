@@ -1,6 +1,6 @@
 # NotionNext 博客 — 25565.fun
 
-> 主文档: [../../CLAUDE.md](../../CLAUDE.md) 博客章节
+> 主文档: [../../AGENTS.md](../../AGENTS.md) 博客章节
 
 ## 速查
 
@@ -27,6 +27,13 @@
   - `POST /r2-upload`：绑定 R2 桶 `blog-images` 与 `UPLOAD_TOKEN` Secret，供 `sync-r2-images.mjs` 与 `blog-manager` 直传图床
 - **图床（R2）**：Cloudflare R2 Bucket `blog-images`，绑定自定义域名 `https://img.25565.fun`（原百度 BOS `20031225.xyz` 已弃用）
 - **全站全文搜索**：构建期生成 `public/search-index.json`（打包至 `out/search-index.json`），客户端懒加载实现零后端全文检索与片段高亮
+
+## 优化记录（2026-12-23）
+
+| 改动 | 文件 | 效果 |
+|------|------|------|
+| 修复首页分类筛选“无匹配文章” | `pages/index.js` | `claude` 主题首页自带客户端分类筛选与全文搜索，不再按 `POSTS_PER_PAGE=12` 截断 `props.posts`，完整透传全部已发布文章轻量摘要（27 篇齐全） |
+| 站点标题与简介去模板化 | Notion 数据库标题/描述 | 更新为 `cryocore1225` / `写写代码，记记笔记，偶尔写点故事`，首页与文章页 `<title>`、RSS 及分享卡片同步生效 |
 
 ## 优化记录（2026-12-19）
 
@@ -107,6 +114,7 @@
 
 - `blog.config.js` — 默认主题 claude、站点地址、ISR 300s、深色 auto、REVALIDATION_TOKEN
 - `next.config.js` — `images.unoptimized: isExport()` 支持纯静态导出
+- `pages/index.js` — `claude` 主题首页透传全部已发布文章轻量摘要，修复分类筛选缺失旧文章的问题
 - `pages/_app.js` — 全局引入 `katex/dist/katex.min.css` 避免公式闪烁
 - `styles/globals.css` — `html { overflow-x: clip }` 防止影响 `sticky` 与滚动
 - `conf/font.config.js` — Google Fonts → loli.net、去掉衬线与 `font-light`

@@ -25,6 +25,9 @@ export default function ArticleInfo(props) {
         {post?.type !== 'Page' && (
           <header className='text-md text-[var(--primary-color)] dark:text-gray-300 flex-wrap flex items-center leading-6 gap-x-4 gap-y-1'>
             <span className='text-sm whitespace-nowrap'>
+              {post?.author || siteConfig('AUTHOR')}
+            </span>
+            <span className='text-sm whitespace-nowrap'>
               {'发布于 '}
               <SmartLink
                 className='hover:text-red-400 transition-all duration-200'

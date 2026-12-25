@@ -168,10 +168,33 @@ export default function ProfileHome(props) {
   const [heatmapTooltip, setHeatmapTooltip] = useState(null)
   const [activeTab, setActiveTab] = useState('overview') // 'overview' | 'articles' | 'activity'
   const [articleQuery, setArticleQuery] = useState('')
-  const [selectedCategory, setSelectedCategory] = useState('ALL')
   const [fullTextMap, setFullTextMap] = useState(null)
   const fullTextLoadingRef = useRef(false)
   const authorName = siteConfig('AUTHOR') || siteConfig('CLAUDE_BLOG_NAME', '', CONFIG) || 'Author'
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return
+    const params = new URLSearchParams(window.location.search)
+    const tabParam = params.get('tab')
+    if (tabParam === 'overview' || tabParam === 'articles' || tabParam === 'activity') {
+      setActiveTab(tabParam)
+      sessionStorage.setItem('claude_home_tab', tabParam)
+      return
+    }
+    const savedTab = sessionStorage.getItem('claude_home_tab')
+    if (savedTab === 'overview' || savedTab === 'articles' || savedTab === 'activity') {
+      setActiveTab(savedTab)
+    }
+  }, [])
+
+  const handleTabChange = tab => {
+    setActiveTab(tab)
+    if (typeof window !== 'undefined') {
+      sessionStorage.setItem('claude_home_tab', tab)
+      const nextUrl = tab === 'overview' ? '/' : `/?tab=${tab}`
+      window.history.replaceState(window.history.state, '', nextUrl)
+    }
+  }
 
   useEffect(() => {
     if (fullTextMap !== null || fullTextLoadingRef.current) return
@@ -201,30 +224,19 @@ export default function ProfileHome(props) {
     return allArticlePosts.slice(0, 6)
   }, [allArticlePosts])
 
-  const categoryList = useMemo(() => {
-    if (Array.isArray(categoryOptions) && categoryOptions.length > 0) {
-      return categoryOptions.map(c => c.name).filter(Boolean)
-    }
-    const set = new Set()
-    allArticlePosts.forEach(p => {
-      if (p?.category) set.add(p.category)
-    })
-    return Array.from(set)
-  }, [categoryOptions, allArticlePosts])
-
   const filteredArticles = useMemo(() => {
     const q = articleQuery.trim().toLowerCase()
     return allArticlePosts.filter(p => {
-      if (selectedCategory !== 'ALL' && p.category !== selectedCategory) return false
       if (!q) return true
       const title = (p.title || '').toLowerCase()
       const summary = (p.summary || '').toLowerCase()
       const cat = (p.category || '').toLowerCase()
+      const author = (p.author || authorName || '').toLowerCase()
       const tags = Array.isArray(p.tags) ? p.tags.join(' ').toLowerCase() : ''
       const body = fullTextMap?.[p.id]?.toLowerCase() || ''
-      return title.includes(q) || summary.includes(q) || cat.includes(q) || tags.includes(q) || body.includes(q)
+      return title.includes(q) || summary.includes(q) || cat.includes(q) || author.includes(q) || tags.includes(q) || body.includes(q)
     })
-  }, [allArticlePosts, articleQuery, selectedCategory, fullTextMap])
+  }, [allArticlePosts, articleQuery, fullTextMap])
 
   const getBodySnippet = (postId, qRaw) => {
     const q = (qRaw || '').trim()
@@ -695,7 +707,7 @@ export default function ProfileHome(props) {
           <button
             type='button'
             className={`claude-gh-tab ${activeTab === 'overview' ? 'is-active' : ''}`}
-            onClick={() => setActiveTab('overview')}>
+            onClick={() => handleTabChange('overview')}>
             <svg viewBox='0 0 16 16' width='16' height='16' fill='currentColor' aria-hidden='true'>
               <path d='M0 1.75A.75.75 0 0 1 .75 1h4.253c1.227 0 2.317.59 3 1.501A3.743 3.743 0 0 1 11.006 1h4.245a.75.75 0 0 1 .75.75v10.5a.75.75 0 0 1-.75.75h-4.507a2.25 2.25 0 0 0-1.591.659l-.622.621a.75.75 0 0 1-1.06 0l-.622-.621A2.25 2.25 0 0 0 5.258 13H.75a.75.75 0 0 1-.75-.75Zm7.251 10.324.004-5.073-.002-2.253A2.25 2.25 0 0 0 5.003 2.5H1.5v9h3.757a3.75 3.75 0 0 1 1.994.574ZM8.755 4.75l-.004 7.322a3.752 3.752 0 0 1 1.992-.572H14.5v-9h-3.495a2.25 2.25 0 0 0-2.25 2.25Z' />
             </svg>
@@ -705,7 +717,7 @@ export default function ProfileHome(props) {
           <button
             type='button'
             className={`claude-gh-tab ${activeTab === 'articles' ? 'is-active' : ''}`}
-            onClick={() => setActiveTab('articles')}>
+            onClick={() => handleTabChange('articles')}>
             <svg viewBox='0 0 16 16' width='16' height='16' fill='currentColor' aria-hidden='true'>
               <path d='M2 2.5A2.5 2.5 0 0 1 4.5 0h8.75a.75.75 0 0 1 .75.75v12.5a.75.75 0 0 1-.75.75h-2.5a.75.75 0 0 1 0-1.5h1.75v-2h-8a1 1 0 0 0-.714 1.7.75.75 0 1 1-1.072 1.05A2.495 2.495 0 0 1 2 11.5Zm10.5-1h-8a1 1 0 0 0-1 1v6.708A2.486 2.486 0 0 1 4.5 9h8ZM5 12.25a.25.25 0 0 1 .25-.25h3.5a.25.25 0 0 1 .25.25v3.25a.25.25 0 0 1-.4.2l-1.45-1.087a.249.249 0 0 0-.3 0L5.4 15.7a.25.25 0 0 1-.4-.2Z' />
             </svg>
@@ -716,7 +728,7 @@ export default function ProfileHome(props) {
           <button
             type='button'
             className={`claude-gh-tab ${activeTab === 'activity' ? 'is-active' : ''}`}
-            onClick={() => setActiveTab('activity')}>
+            onClick={() => handleTabChange('activity')}>
             <svg viewBox='0 0 16 16' width='16' height='16' fill='currentColor' aria-hidden='true'>
               <path d='M1.5 8a6.5 6.5 0 1 1 13 0 6.5 6.5 0 0 1-13 0ZM8 0a8 8 0 1 0 0 16A8 8 0 0 0 8 0Zm.5 4.75a.75.75 0 0 0-1.5 0v3.5a.75.75 0 0 0 .471.696l2.5 1a.75.75 0 0 0 .557-1.392L8.5 7.742V4.75Z' />
             </svg>
@@ -737,23 +749,6 @@ export default function ProfileHome(props) {
                 placeholder='搜索文章标题、摘要或正文...'
                 className='claude-repo-search'
               />
-              <div className='claude-repo-filters'>
-                <button
-                  type='button'
-                  className={`claude-repo-filter-btn ${selectedCategory === 'ALL' ? 'is-active' : ''}`}
-                  onClick={() => setSelectedCategory('ALL')}>
-                  全部
-                </button>
-                {categoryList.map(cat => (
-                  <button
-                    key={cat}
-                    type='button'
-                    className={`claude-repo-filter-btn ${selectedCategory === cat ? 'is-active' : ''}`}
-                    onClick={() => setSelectedCategory(cat)}>
-                    {cat}
-                  </button>
-                ))}
-              </div>
             </div>
 
             {filteredArticles.length === 0 ? (
@@ -793,6 +788,7 @@ export default function ProfileHome(props) {
                         )
                       })()}
                       <div className='claude-repo-item-meta'>
+                        <span className='claude-pinned-date'>{post.author || authorName}</span>
                         {post.category && (
                           <span className='claude-pinned-cat'>
                             <span className='claude-pinned-cat-dot' />
@@ -834,7 +830,7 @@ export default function ProfileHome(props) {
                   <h2 className='claude-pinned-title'>Pinned</h2>
                   <button
                     type='button'
-                    onClick={() => setActiveTab('articles')}
+                    onClick={() => handleTabChange('articles')}
                     className='claude-pinned-more'>
                     查看全部 {totalPostsCount} 篇 →
                   </button>
@@ -871,6 +867,7 @@ export default function ProfileHome(props) {
                           <p className='claude-pinned-desc'>{post.summary}</p>
                         )}
                         <div className='claude-pinned-meta'>
+                          <span className='claude-pinned-date'>{post.author || authorName}</span>
                           {post.category && (
                             <span className='claude-pinned-cat'>
                               <span className='claude-pinned-cat-dot' />
@@ -891,7 +888,7 @@ export default function ProfileHome(props) {
                 <h2 className='claude-contrib-title'>{contributionTitle}</h2>
                 <button
                   type='button'
-                  onClick={() => setActiveTab('activity')}
+                  onClick={() => handleTabChange('activity')}
                   className='claude-pinned-more'>
                   查看完整动态 →
                 </button>
@@ -941,7 +938,7 @@ export default function ProfileHome(props) {
                               onMouseLeave={hideHeatmapTooltip}
                               onClick={() => {
                                 handleSelectActivityDay(cell)
-                                setActiveTab('activity')
+                                handleTabChange('activity')
                               }}
                               aria-hidden={isPlaceholder}
                             />

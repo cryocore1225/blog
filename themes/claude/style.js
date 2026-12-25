@@ -295,7 +295,8 @@ const Style = () => {
         gap: 0.875rem;
       }
       .claude-profile-avatar-wrap {
-        width: 100%;
+        width: 96px;
+        height: 96px;
         margin: 0 auto;
         position: relative;
       }
@@ -304,6 +305,7 @@ const Style = () => {
         -webkit-user-drag: none;
         -webkit-touch-callout: none;
         width: 100%;
+        height: 100%;
         aspect-ratio: 1 / 1;
         object-fit: cover;
         border-radius: 9999px;
@@ -311,15 +313,15 @@ const Style = () => {
       }
       .claude-profile-status-badge {
         position: absolute;
-        right: 10%;
-        bottom: 6%;
-        width: 34px;
-        height: 34px;
+        right: -2px;
+        bottom: -2px;
+        width: 26px;
+        height: 26px;
         border-radius: 9999px;
         display: flex;
         align-items: center;
         justify-content: center;
-        font-size: 15px;
+        font-size: 12px;
         background: var(--claude-bg);
         border: 1px solid var(--claude-profile-border);
         box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
@@ -332,10 +334,11 @@ const Style = () => {
       .claude-profile-stats {
         display: flex;
         align-items: center;
+        justify-content: center;
         flex-wrap: wrap;
         gap: 0.4rem;
         font-family: var(--claude-gh-font-family);
-        font-size: 13px;
+        font-size: 12px;
         color: var(--claude-gh-fg-muted);
       }
       .claude-profile-stats-icon {
@@ -354,44 +357,31 @@ const Style = () => {
         color: var(--claude-gh-link);
       }
       .claude-profile-heading {
-        margin-top: 0.5rem;
+        margin-top: 0.25rem;
+        text-align: center;
       }
       .claude-profile-name {
         box-sizing: border-box;
         color: var(--claude-profile-name);
         display: block;
         font-family: -apple-system, system-ui, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji';
-        font-size: 24px;
+        font-size: 19px;
         font-weight: 600;
-        height: 30px;
-        line-height: 30px;
+        line-height: 1.4;
+        text-align: center;
         overflow-wrap: break-word;
-        overflow-x: hidden;
-        overflow-y: hidden;
         width: 100%;
       }
       .claude-profile-bio {
-        border-top: 0 solid rgb(229 231 235);
-        border-right: 0 solid rgb(229 231 235);
-        border-bottom: 0 solid rgb(229 231 235);
-        border-left: 0 solid rgb(229 231 235);
         box-sizing: border-box;
-        color: var(--claude-profile-name);
+        color: var(--claude-profile-muted);
         display: block;
         font-family: 'PingFang SC', -apple-system, system-ui, 'Hiragino Sans GB', 'Microsoft YaHei', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Segoe UI', 'Noto Sans SC', HarmonyOS_Regular, 'Helvetica Neue', Helvetica, 'Source Han Sans SC', Arial, sans-serif, 'Apple Color Emoji', 'Noto Sans CJK SC', 'Noto Sans SC';
-        font-feature-settings: normal;
-        font-size: 15px;
-        font-variation-settings: normal;
+        font-size: 13px;
         font-weight: 400;
-        min-height: 24px;
-        line-height: 24px;
-        tab-size: 4;
-        text-size-adjust: 100%;
-        unicode-bidi: isolate;
-        -webkit-font-smoothing: auto;
-        -webkit-tap-highlight-color: rgba(0, 0, 0, 0);
-        width: 279px;
-        max-width: 100%;
+        line-height: 1.5;
+        text-align: center;
+        width: 100%;
         overflow-wrap: break-word;
       }
       .claude-profile-section {

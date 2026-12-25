@@ -43,6 +43,9 @@ export const BlogItem = props => {
           {/* 文章信息 */}
           <div className='text-sm text-[var(--claude-text-tertiary)] flex flex-wrap items-center gap-x-3 mb-2'>
             <span>
+              {post?.author || siteConfig('AUTHOR')}
+            </span>
+            <span>
               {post.date?.start_date || post.createdTime}
             </span>
             {post?.tags && post?.tags?.length > 0 && (
