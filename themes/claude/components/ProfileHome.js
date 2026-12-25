@@ -1,6 +1,7 @@
 import SmartLink from '@/components/SmartLink'
 import { siteConfig } from '@/lib/config'
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { useRouter } from 'next/router'
 import CONFIG from '../config'
 import SearchShortcutButton from './SearchShortcutButton'
 
@@ -162,6 +163,7 @@ export default function ProfileHome(props) {
     readmePage,
     contributionEvents: persistedContributionEvents = []
   } = props
+  const router = useRouter()
   const heatmapGridRef = useRef(null)
   const tooltipTimerRef = useRef(null)
   const [contribCellSize, setContribCellSize] = useState(11)
@@ -179,13 +181,11 @@ export default function ProfileHome(props) {
     if (tabParam === 'overview' || tabParam === 'articles' || tabParam === 'activity') {
       setActiveTab(tabParam)
       sessionStorage.setItem('claude_home_tab', tabParam)
-      return
+    } else {
+      setActiveTab('overview')
+      sessionStorage.setItem('claude_home_tab', 'overview')
     }
-    const savedTab = sessionStorage.getItem('claude_home_tab')
-    if (savedTab === 'overview' || savedTab === 'articles' || savedTab === 'activity') {
-      setActiveTab(savedTab)
-    }
-  }, [])
+  }, [router.asPath])
 
   const handleTabChange = tab => {
     setActiveTab(tab)

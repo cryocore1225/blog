@@ -60,9 +60,10 @@ export default function NavBar(props) {
   }, [])
 
   const currentPath = router?.asPath || '/'
+  const isArticlesView = currentPath.startsWith('/?tab=articles')
   const navItems = [
-    { label: '首页', href: '/', icon: 'fas fa-home', active: currentPath === '/' },
-    { label: '全部文章', href: '/?tab=articles', icon: 'fas fa-book-open', active: currentPath.startsWith('/?tab=articles') },
+    { label: '首页', href: '/?tab=overview', icon: 'fas fa-home', active: (currentPath === '/' || currentPath.startsWith('/?tab=overview')) },
+    { label: '全部文章', href: '/?tab=articles', icon: 'fas fa-book-open', active: isArticlesView },
     ...(authUser ? [{ label: '写文章', href: '/write', icon: 'fas fa-pen-nib', active: currentPath.startsWith('/write') }] : []),
     { label: '关于', href: '/about', icon: 'fas fa-user', active: currentPath.startsWith('/about') }
   ]
